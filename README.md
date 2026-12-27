@@ -1,5 +1,9 @@
 # dsh-review-miner
 
+[![npm version](https://img.shields.io/npm/v/dsh-review-miner?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-review-miner)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
+[![dshfind downloads](https://dshfind.com/api/badge/PerryLink/dsh-review-miner?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-review-miner?ref=badge)
+
 简体中文 | [English](README-en.md)
 
 **面向 DeepSeek Harness 的万级商品评价本地聚类与差评归因插件：自动识别主流电商平台评价表、去刷单与默认好评、基于 Node 原生 `Intl.Segmenter` 做确定性聚类统计与两期对比，省 90% Token 且口径 100% 可复现。**
@@ -33,6 +37,11 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-review-miner'
 > 导入 `./reviews/q4-reviews.csv`，过滤掉系统默认好评和重复水评，按物流、质量、尺码、客服聚类统计差评 Top 5，并导出一份可直接给产研看的复盘报告。
 
 卸载请执行 `dsh plugin --profile <name> remove dsh-review-miner`。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -74,7 +83,7 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-review-miner'
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
-- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`cordis ^4.0.0`
+- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
 
