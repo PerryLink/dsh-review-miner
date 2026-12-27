@@ -9,7 +9,7 @@
 **面向 DeepSeek Harness 的万级商品评价本地聚类与差评归因插件：自动识别主流电商平台评价表、去刷单与默认好评、基于 Node 原生 `Intl.Segmenter` 做确定性聚类统计与两期对比，省 90% Token 且口径 100% 可复现。**
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero native deps
+DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Zero native deps
 <!-- /automd:compat -->
 
 > **双轴隐私边界**：轴1 执行隔离：`Plugin Local-Only`（全部评价清洗、中文分词、聚类与归因统计均在本机完成，零外联）；轴2 端到端数据边界：`Egress: Unknown (Host-Managed)`（按簇抽样的代表评论与归因汇总会进入宿主 LLM 上下文，取决于宿主机模型端点）。
@@ -82,7 +82,7 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-review-miner'
 ## 兼容性
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**：`>=24.9.0 <25`
+- **Node.js**：`>=24.9.0 <25 || >=26.13.1`
 - **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
