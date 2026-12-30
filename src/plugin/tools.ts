@@ -6,10 +6,7 @@ function text(value: string): { type: 'text'; text: string }[] {
 }
 
 function assertNotAborted(fiberSignal?: AbortSignal, execSignal?: AbortSignal): void {
-  const signals = [fiberSignal, execSignal].filter((s): s is AbortSignal => Boolean(s))
-  if (signals.length === 0) return
-  const merged = signals.length === 1 ? signals[0] : AbortSignal.any(signals)
-  if (merged.aborted) throw new Error('Operation cancelled')
+  if (fiberSignal?.aborted || execSignal?.aborted) throw new Error('Operation cancelled')
 }
 
 export function createTools(store: ReviewMinerStore, fiberSignal?: AbortSignal) {
