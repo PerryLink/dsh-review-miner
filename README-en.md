@@ -1,85 +1,60 @@
 # dsh-review-miner
 
-[简体中文](README.md) | English
+[简体中文](README.md) | **English** | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 
-> Customer review & Voice-of-Customer (VoC) clustering, root-cause attribution, and action report generator (`perrylink-review-miner`).
+**Deterministic 10k-scale e-commerce & app review clustering, shill/noise filtering, and period-over-period negative-review attribution plugin for DeepSeek Harness — powered by native Node 24 `Intl.Segmenter` with zero C++ dependencies.**
 
-<!-- automd:compat -->
-- **DSH Compatibility**: `>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**: `>=24.9.0 <25 || >=26.13.1`
-- **Data Flow**: Local-only text ingestion and analytics; zero external API calls
-- **License**: Apache-2.0
-<!-- /automd:compat -->
-
-## Overview
-
-`dsh-review-miner` turns thousands of raw e-commerce or app reviews into structured product insights. It deduplicates spam/incentivized reviews, clusters recurring pain points and praise themes, attributes negative-review spikes to specific SKUs or batches, and exports prioritized action reports.
+> Compatibility: DSH `>=0.4.0-rc.1 <0.5.0-0` (adapted for `0.4.1-alpha.1` PTC default mode) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero native deps · See [Market Detail (EN)](docs/MARKET-en.md) / [市场详情（中文）](docs/MARKET-zh.md)
 
 ## Quick Start
 
-Install the plugin in DeepSeek Harness:
+1. Install the plugin in your DSH workspace:
 
 ```bash
-dsh plugin add dsh-review-miner
+dsh plugin --profile <name> add dsh-review-miner
 ```
 
-Or configure it in `cordis.patch.yml`:
+2. Verify `perrylink-review-miner` is mounted in your profile:
 
-```yaml
-plugins:
-  perrylink-review-miner:
-    dataDir: ~/.dsh/review-miner
+```powershell
+dsh --profile <name> --dump-config | Select-String 'perrylink-review-miner'
 ```
 
-**First prompt to try**:
-
-> Ingest these 1,200 product reviews, cluster the top 5 defect themes by SKU variant, attribute which batch drove last month's rating drop, and export a VoC report.
+Try in chat: `Ingest ./reviews/q4-reviews.csv, filter default praise and duplicate shill reviews, cluster top 5 negative issues across logistics, quality, sizing, and support, and export a review report.`
 
 ## Core Capabilities
 
-- **Review Normalization & Noise Filtering**: Cleans HTML, strips boilerplate defaults, and flags likely template spam (`review_ingest`).
-- **Aspect & Sentiment Clustering**: Groups feedback across quality, logistics, sizing, packaging, and customer service (`review_cluster`).
-- **Root-Cause Attribution**: Correlates negative spikes with SKU variants, date ranges, or fulfillment warehouses (`review_attribution`).
-- **Decision-Ready VoC Export**: Generates Markdown/JSON executive summaries with verbatim supporting quotes (`review_export_report`).
+- **Multi-platform header sniffing**: Supports exported CSVs from Taobao, JD, Douyin, Pinduoduo, Amazon, and App Store with UTF-8 BOM / GB18030 detection.
+- **Noise & shill filtering**: Removes system-default positive reviews, emoji-only rows, ultra-short noise, and repetitive shill patterns.
+- **Zero-C++ deterministic segmentation**: Uses Node 24 native `Intl.Segmenter('zh-CN')` plus domain dictionaries for 100% reproducible cluster counts.
+- **Period-over-period attribution**: Quantifies negative-review share and period deltas across issue dimensions for release or competitor comparisons.
 
-## How It Works
+## Commands & Tools
 
-1. Import CSV/JSON review exports via `review_ingest`.
-2. Group feedback into structured themes with `review_cluster`.
-3. Pinpoint drivers of rating drops using `review_attribution` and publish the findings via `review_export_report`.
+Registers four core tools with no standalone Web UI:
 
-## Tools
-
-| Tool | Purpose | Side Effects |
+| Tool | Risk / Access | Purpose |
 | --- | --- | --- |
-| `review_ingest` | Load, normalize, and deduplicate raw customer reviews | Writes local review store |
-| `review_cluster` | Cluster reviews by aspect, sentiment polarity, and recurring defect tags | Read-only |
-| `review_attribution` | Attribute negative sentiment shifts to specific SKUs, variants, or time windows | Read-only |
-| `review_export_report` | Export a structured VoC summary with representative quotes and priorities | Writes output report |
+| `review_ingest` | R1 (local write) | Ingest multi-platform review CSVs with deduplication and shill/default-praise filtering |
+| `review_cluster` | R0 (read-only) | Run deterministic topic clustering and frequency counts via `Intl.Segmenter` |
+| `review_attribution` | R0 (read-only) | Compute negative-review dimension share, representative quotes, and period-over-period deltas |
+| `review_export_report` | R1 (local write) | Export a structured Markdown post-mortem report |
 
 ## Configuration
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dataDir` | `string` | `~/.dsh/review-miner` | Directory for cached review datasets and reports |
+No extra config keys are required; `cordis.patch.yml` mounts the plugin automatically (Cordis ID: `perrylink-review-miner`):
 
-## Security & Privacy Boundaries
+```yaml
+- insert:
+    - id: perrylink-review-miner
+      name: 'dsh-review-miner'
+```
 
-- **Local Processing**: Review exports and customer identifiers remain strictly local.
-- **PII Hygiene**: Strips phone numbers and user handles before generating shareable VoC reports.
+## Security Boundaries & Limitations
 
-## Compatibility
-
-Tested against DeepSeek Harness `0.4.0-rc.1`, `@deepseek-ai/cordis` `4.2.x`, and Node.js `24.9+`.
-
-## FAQ
-
-**Does it work on both Chinese and English customer reviews?**
-Yes. Tokenization and sentiment lexicons support bilingual Chinese/English e-commerce and SaaS feedback.
-
-## Ecosystem
-
-Part of the **PerryLink DSH Plugin Ecosystem**. Pairs naturally with `dsh-ecom-recon`, `dsh-sku-prep`, and `dsh-bi-canvas`.
+- **Two-axis privacy boundary**: All cleaning, segmentation, clustering, and counting run locally offline (`Plugin Local-Only`); representative quotes (capped at `<= 8 KB`) and aggregated metrics enter the host LLM context (`Egress: Unknown (Host-Managed)`).
+- **No scraping or live monitoring**: Operates strictly on locally exported review files without scraping storefronts or logging into merchant accounts.
+- **Ecosystem**: Pairs cleanly with `dsh-data-quality`, `dsh-officegen`, and `dsh-bi-canvas`.
 
 ## Development & License
 
@@ -88,6 +63,4 @@ pnpm install
 pnpm run check
 ```
 
-Licensed under the **Apache-2.0** License.
-
-<!-- automd:footer -->
+Licensed under [Apache-2.0](LICENSE).

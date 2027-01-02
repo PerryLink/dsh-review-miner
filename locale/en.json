@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Review Miner",
+    "description": "Deterministic 10k-scale e-commerce & app review clustering, shill/noise filtering, and period-over-period negative-review attribution powered by native Node Intl.Segmenter.",
+    "detail": "docs/MARKET-en.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "评价聚类与差评归因",
+    "description": "面向 DeepSeek Harness 的万级商品评价本地聚类、去刷单/水评与两期差评归因插件：基于 Node 24 原生 Intl.Segmenter，零 C++ 依赖、口径 100% 可复现。",
+    "detail": "docs/MARKET-zh.md"
+  }
+}
